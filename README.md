@@ -1,53 +1,26 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" width="100%" alt="The word “skills” on a handwriting practice sheet, with numbered strokes to follow. Every letter is traced except the last.">
+  <img src="assets/hero-light.svg" width="100%" alt="The word SKILLS in rough red ink. The I is a red pocketknife with its tools open: a blade, a pen nib, a mouse pointer, a magnifying glass, a corkscrew, a strip of film and a bottle opener.">
 </picture>
 
-# Agent skills
-
-For Claude Code, Codex, Cursor and other coding agents.
+These are my skills for <a href="https://claude.com/product/claude-code"><img src="assets/stamp-claude-code.svg" align="absmiddle" alt="Claude Code"></a>, <a href="https://openai.com/codex/"><img src="assets/stamp-codex.svg" align="absmiddle" alt="Codex"></a>, <a href="https://cursor.com/"><img src="assets/stamp-cursor.svg" align="absmiddle" alt="Cursor"></a> and other coding agents.
 
 ```bash
 npx skills@latest add perkzen/skills
 ```
 
-The installer asks which skills you want and which agents to install them for.
+To get newer versions later, run `npx skills@latest update`.
 
-## Skills
+## before-after-video
 
-### [before-after-video](skills/before-after-video)
+[This skill](skills/before-after-video/SKILL.md) records a side-by-side video of a UI change. Both versions play the same steps at the same moment.
 
-Records a side-by-side before/after video of a UI change by playing the same steps on both versions in Chrome.
+<img src="assets/before-after-video.gif" width="100%" alt="A packing list before and after a redesign, side by side. The same items are ticked off on both at the same moment.">
 
-<img src="assets/before-after-video.gif" width="100%" alt="Side-by-side recording of a packing list before and after a redesign. The same items are ticked off on both at the same moment.">
+Ask your agent for one:
 
-Ask your agent for a before/after video of a PR, a branch or a redesign, and you get an MP4 like this one. It needs `ffmpeg`, Chrome, and Playwright in your project.
+> Make a before/after video of this PR.
 
-```bash
-npx skills@latest add perkzen/skills --skill before-after-video
-```
+It needs `ffmpeg`, Chrome, and Playwright in your project.
 
-## Updating
-
-```bash
-npx skills@latest update
-```
-
-## Adding a skill
-
-Create `skills/<skill-name>/SKILL.md`:
-
-```markdown
----
-name: skill-name
-description: What it does and when the agent should use it.
----
-
-Instructions for the agent.
-```
-
-Scripts, references and templates can sit next to it in the same folder. Commit and push, and `npx skills@latest update` picks up the change.
-
-## License
-
-[MIT License](LICENSE)
+Everything here is under the [MIT License](LICENSE).
