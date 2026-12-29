@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 432" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>skills</title>
+  <style>
+    .rule { stroke: #303b4e; stroke-width: 3; stroke-linecap: butt }
+    .sheet { stroke: #232e52; stroke-width: 74 }
+    .sheet-dot { fill: #232e52 }
+    .ink { stroke: #4a6cff; stroke-width: 74; stroke-dasharray: 1 2 }
+    .ink-dot { fill: #4a6cff }
+    .marks { stroke: #93a8ff; stroke-width: 5.5 }
+    .start { fill: #ff5f45; stroke: none }
+    .number { stroke: #fff }
+    .inked { stroke: #fff }
+    .inked .start { fill: #fff }
+    .inked .number { stroke: #4a6cff }
+    @media (prefers-reduced-motion: no-preference) {
+      .ink { animation: write var(--for) var(--at) cubic-bezier(.45, 0, .4, 1) backwards }
+      .ink-dot, .inked { animation: appear .08s var(--at) backwards }
+      .inked .path { animation: appear .2s calc(var(--at) + var(--for)) backwards }
+      .next .start { animation: tap .7s 3.5s 2 ease-in-out }
+    }
+    @keyframes write { 0% { stroke-dashoffset: 1; opacity: 0 } 1% { opacity: 1 } }
+    @keyframes appear { 0% { opacity: 0 } }
+    @keyframes tap { 50% { transform: scale(1.35) } }
+  </style>
+  <path class="rule" d="M0 2.5H1200M0 429.5H1200"/>
+  <path class="rule" stroke-dasharray="15 12" d="M0 139.5H1200"/>
+  <g transform="translate(40)">
+    <path class="sheet" d="M136 224C124 193 100 178 69 178C33 178 4 197 4 227C4 261 36 273 70 281C106 289 140 301 140 338C140 370 109 391 69 391C37 391 10 376 -3 347"/>
+    <g class="marks"><path class="guide" stroke-dasharray="0 15.080" d="M136 224C124 193 100 178 69 178C33 178 4 197 4 227C4 261 36 273 70 281C106 289 140 301 140 338C140 370 109 391 69 391C37 391 10 376 -3 347"/><path d="M15.4 352L-3 347L-8 365.4"/><g transform="translate(136 224)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+  </g>
+  <g transform="translate(308)">
+    <path class="sheet" d="M0 41L0 391"/>
+    <path class="sheet" d="M124 180L20 289L134 391"/>
+    <g class="marks"><path class="guide" stroke-dasharray="0 15.217" d="M0 41L0 391"/><path d="M-13.5 377.5L0 391L13.5 377.5"/><g transform="translate(0 41)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+    <g class="marks"><path class="guide" stroke-dasharray="0 15.181" d="M124 180L20 289L134 391"/><path d="M114.9 392.1L134 391L132.9 371.9"/><g transform="translate(124 180)"><circle class="start" r="21"/><path class="number" d="M-6 -4.5C-6 -12.5 7 -12.5 7 -4C7 1 -7 5.5 -7 9.5H7.5"/></g></g>
+  </g>
+  <g transform="translate(560)">
+    <path class="sheet" d="M0 178L0 391"/>
+    <circle class="sheet-dot" cy="50" r="38"/>
+    <g class="marks"><path class="guide" stroke-dasharray="0 15.214" d="M0 178L0 391"/><path d="M-13.5 377.5L0 391L13.5 377.5"/><g transform="translate(0 178)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+    <g class="marks"><g transform="translate(0 50)"><circle class="start" r="21"/><path class="number" d="M-6 -4.5C-6 -12.5 7 -12.5 7 -4C7 1 -7 5.5 -7 9.5H7.5"/></g></g>
+  </g>
+  <g transform="translate(690)">
+    <path class="sheet" d="M0 41L0 325C0 367 23 391 62 391"/>
+    <g class="marks"><path class="guide" stroke-dasharray="0 14.880" d="M0 41L0 325C0 367 23 391 62 391"/><path d="M47.3 403.2L62 391L49.8 376.3"/><g transform="translate(0 41)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+  </g>
+  <g transform="translate(850)">
+    <path class="sheet" d="M0 41L0 325C0 367 23 391 62 391"/>
+    <g class="marks"><path class="guide" stroke-dasharray="0 14.880" d="M0 41L0 325C0 367 23 391 62 391"/><path d="M47.3 403.2L62 391L49.8 376.3"/><g transform="translate(0 41)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+  </g>
+  <g transform="translate(1023)">
+    <path class="sheet" d="M136 224C124 193 100 178 69 178C33 178 4 197 4 227C4 261 36 273 70 281C106 289 140 301 140 338C140 370 109 391 69 391C37 391 10 376 -3 347"/>
+    <g class="marks next"><path class="guide" stroke-dasharray="0 15.080" d="M136 224C124 193 100 178 69 178C33 178 4 197 4 227C4 261 36 273 70 281C106 289 140 301 140 338C140 370 109 391 69 391C37 391 10 376 -3 347"/><path d="M15.4 352L-3 347L-8 365.4"/><g transform="translate(136 224)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+  </g>
+  <g transform="translate(40)">
+    <path class="ink" style="--at:0.4s;--for:0.6s" pathLength="1" d="M136 224C124 193 100 178 69 178C33 178 4 197 4 227C4 261 36 273 70 281C106 289 140 301 140 338C140 370 109 391 69 391C37 391 10 376 -3 347"/>
+    <g class="marks inked" style="--at:0.4s;--for:0.6s"><g class="path"><path class="guide" stroke-dasharray="0 15.080" d="M136 224C124 193 100 178 69 178C33 178 4 197 4 227C4 261 36 273 70 281C106 289 140 301 140 338C140 370 109 391 69 391C37 391 10 376 -3 347"/><path d="M15.4 352L-3 347L-8 365.4"/></g><g transform="translate(136 224)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+  </g>
+  <g transform="translate(308)">
+    <path class="ink" style="--at:1.05s;--for:0.3s" pathLength="1" d="M0 41L0 391"/>
+    <path class="ink" style="--at:1.4s;--for:0.42s" pathLength="1" d="M124 180L20 289L134 391"/>
+    <g class="marks inked" style="--at:1.05s;--for:0.3s"><g class="path"><path class="guide" stroke-dasharray="0 15.217" d="M0 41L0 391"/><path d="M-13.5 377.5L0 391L13.5 377.5"/></g><g transform="translate(0 41)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+    <g class="marks inked" style="--at:1.4s;--for:0.42s"><g class="path"><path class="guide" stroke-dasharray="0 15.181" d="M124 180L20 289L134 391"/><path d="M114.9 392.1L134 391L132.9 371.9"/></g><g transform="translate(124 180)"><circle class="start" r="21"/><path class="number" d="M-6 -4.5C-6 -12.5 7 -12.5 7 -4C7 1 -7 5.5 -7 9.5H7.5"/></g></g>
+  </g>
+  <g transform="translate(560)">
+    <path class="ink" style="--at:1.9s;--for:0.24s" pathLength="1" d="M0 178L0 391"/>
+    <circle class="ink-dot" style="--at:2.2s;--for:0.12s" cy="50" r="38"/>
+    <g class="marks inked" style="--at:1.9s;--for:0.24s"><g class="path"><path class="guide" stroke-dasharray="0 15.214" d="M0 178L0 391"/><path d="M-13.5 377.5L0 391L13.5 377.5"/></g><g transform="translate(0 178)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+    <g class="marks inked" style="--at:2.2s;--for:0.12s"><g transform="translate(0 50)"><circle class="start" r="21"/><path class="number" d="M-6 -4.5C-6 -12.5 7 -12.5 7 -4C7 1 -7 5.5 -7 9.5H7.5"/></g></g>
+  </g>
+  <g transform="translate(690)">
+    <path class="ink" style="--at:2.4s;--for:0.38s" pathLength="1" d="M0 41L0 325C0 367 23 391 62 391"/>
+    <g class="marks inked" style="--at:2.4s;--for:0.38s"><g class="path"><path class="guide" stroke-dasharray="0 14.880" d="M0 41L0 325C0 367 23 391 62 391"/><path d="M47.3 403.2L62 391L49.8 376.3"/></g><g transform="translate(0 41)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+  </g>
+  <g transform="translate(850)">
+    <path class="ink" style="--at:2.85s;--for:0.38s" pathLength="1" d="M0 41L0 325C0 367 23 391 62 391"/>
+    <g class="marks inked" style="--at:2.85s;--for:0.38s"><g class="path"><path class="guide" stroke-dasharray="0 14.880" d="M0 41L0 325C0 367 23 391 62 391"/><path d="M47.3 403.2L62 391L49.8 376.3"/></g><g transform="translate(0 41)"><circle class="start" r="21"/><path class="number" d="M-4.5 -5.5L1 -9.5V10"/></g></g>
+  </g>
+</svg>
