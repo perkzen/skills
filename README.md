@@ -23,4 +23,12 @@ Ask your agent for one:
 
 It needs `ffmpeg`, Chrome, and Playwright in your project.
 
+## kiss
+
+Keep it simple, stupid. [This skill](skills/kiss/SKILL.md) says the agent's last message again, short and in plain words.
+
+Type it after an answer that is too long:
+
+> /kiss
+
 Everything here is under the [MIT License](LICENSE).
