@@ -27,14 +27,6 @@ Ask your agent for a before/after video of a PR, a branch or a redesign, and you
 npx skills@latest add perkzen/skills --skill before-after-video
 ```
 
-### [hello-world](skills/hello-world)
-
-An example that shows the layout of this repo. It only replies that the install worked.
-
-```bash
-npx skills@latest add perkzen/skills --skill hello-world
-```
-
 ## Updating
 
 ```bash
