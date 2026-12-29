@@ -1,0 +1,23 @@
+README.md
+  s_47a535af1ae0b4::t_7984d6fc33441b 1-4,6,8,14,16-32,38,57-61
+assets/hero-light.svg
+  s_47a535af1ae0b4::t_c28ac20e3c3735 1-79
+assets/hero-dark.svg
+  s_47a535af1ae0b4::t_fe1c643706321b 1-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "576d1326047bb1e985f51781749b63f190c0669d",
+  "prompts": {},
+  "sessions": {
+    "s_47a535af1ae0b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e750e70f-da2f-47a5-a5c8-527b0cdcdf17",
+        "model": "unknown"
+      },
+      "human_author": "perkzen <73199603+perkzen@users.noreply.github.com>"
+    }
+  }
+}
