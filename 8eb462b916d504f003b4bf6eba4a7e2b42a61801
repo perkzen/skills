@@ -1,0 +1,21 @@
+skills/before-after-video/SKILL.md
+  s_588abe04bb7233::t_c0668a8a1373ae 1-114
+skills/before-after-video/scripts/before-after.mjs
+  s_588abe04bb7233::t_1eeaa70a33c72c 1-458
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8eb462b916d504f003b4bf6eba4a7e2b42a61801",
+  "prompts": {},
+  "sessions": {
+    "s_588abe04bb7233": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f4db9591-67fb-454b-b1f7-cc9a9a740d2c",
+        "model": "unknown"
+      },
+      "human_author": "perkzen <perko.domen@gmail.com>"
+    }
+  }
+}
