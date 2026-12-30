@@ -75,6 +75,9 @@ async function launch(args = []) {
   }
 }
 
+// why: Chrome can start Google's updater, and Playwright then waits minutes for that to end as well
+const close = (browser) => Promise.race([browser.close(), sleep(3_000)]);
+
 const overlay = (hide) => `(() => {
   const add = () => {
     if (document.getElementById("rec-cursor")) return;
@@ -269,7 +272,7 @@ async function play(recording) {
     const passed = await pool(scenes, recording ? 1 : 3, (s) => capture(browser, side, s, recording));
     if (passed.includes(false)) process.exitCode = 1;
   } finally {
-    await browser.close();
+    await close(browser);
   }
 }
 
@@ -378,7 +381,7 @@ async function compose() {
       await page.screenshot({ path: file(i, ".png") });
     }
   } finally {
-    await browser.close();
+    await close(browser);
   }
 
   await pool(clips, 3, async (clip, i) => {
@@ -454,5 +457,6 @@ try {
   else await play(command === "record");
 } catch (error) {
   console.error(error.code === "ENOENT" && error.path === "ffmpeg" ? "ffmpeg is not installed" : error.stderr || error.message);
-  process.exit(1);
+  process.exitCode = 1;
 }
+process.exit();
