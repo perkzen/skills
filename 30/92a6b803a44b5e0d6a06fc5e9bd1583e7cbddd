@@ -1,0 +1,29 @@
+assets/hero-dark.svg
+  s_23b43c28413671::t_58139fd7235cd2 1
+assets/hero-light.svg
+  s_23b43c28413671::t_58139fd7235cd2 1
+assets/stamp-claude-code.svg
+  s_23b43c28413671::t_58139fd7235cd2 1
+assets/stamp-codex.svg
+  s_23b43c28413671::t_58139fd7235cd2 1
+README.md
+  s_23b43c28413671::t_8616e195c35093 3
+assets/stamp-cursor.svg
+  s_23b43c28413671::t_58139fd7235cd2 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3092a6b803a44b5e0d6a06fc5e9bd1583e7cbddd",
+  "prompts": {},
+  "sessions": {
+    "s_23b43c28413671": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dcb1e8ef-eb44-4bea-9016-6873f341a37c",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "perkzen <perko.domen@gmail.com>"
+    }
+  }
+}
