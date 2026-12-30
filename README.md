@@ -23,6 +23,18 @@ Ask your agent for one:
 
 It needs `ffmpeg`, Chrome, and Playwright in your project.
 
+## flow-review
+
+[This skill](skills/flow-review/SKILL.md) takes a picture of every state of a UI change, on phone and desktop. They end up on one page, with a recording of each flow.
+
+<img src="assets/flow-review.gif" width="100%" alt="A flow review of a packing list. A note at the top says that an error stays on screen after a name is typed. Below it, adding an item on a phone: a recording, then a picture each of the empty form, the missing name, saving and the added item.">
+
+Ask your agent for one:
+
+> Make a flow review of this PR.
+
+It needs `ffmpeg`, Chrome, and Playwright in your project. Ask it to put the review in the PR description too: that takes the GitHub CLI, 2.99 or newer.
+
 ## kiss
 
 Keep it simple, stupid. [This skill](skills/kiss/SKILL.md) says the agent's last message again, short and in plain words.
