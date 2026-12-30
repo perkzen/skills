@@ -31,4 +31,14 @@ Type it after an answer that is too long:
 
 > /kiss
 
+## pr
+
+[This skill](skills/pr/SKILL.md) opens a pull request that is quick to review. The description says why the change exists, shows its shape, proves it works and warns what could break.
+
+Ask your agent for one:
+
+> Open a PR for this.
+
+It needs the [GitHub CLI](https://cli.github.com/).
+
 Everything here is under the [MIT License](LICENSE).
