@@ -1,0 +1,27 @@
+README.md
+  s_31c7b094cc44c8::t_b4b53483077009 38-47,56-65
+skills/improve-architecture/LICENSE
+  s_31c7b094cc44c8::t_0b79936d7c6dcc 1-21
+skills/improve-architecture/SKILL.md
+  s_31c7b094cc44c8::t_464b8ed8151ea1 1-84
+skills/pr/SKILL.md
+  s_31c7b094cc44c8::t_72dc02121d599d 1-102
+skills/pr/screenshots.md
+  s_31c7b094cc44c8::t_31ed915380de2f 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0c97749edb60fa722fe6c80613eabaa6ff122011",
+  "prompts": {},
+  "sessions": {
+    "s_31c7b094cc44c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "62e3bb98-686c-4c78-b14c-a3cf718d81bb",
+        "model": "unknown"
+      },
+      "human_author": "perkzen <perko.domen@gmail.com>"
+    }
+  }
+}
