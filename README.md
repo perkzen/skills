@@ -23,6 +23,16 @@ Ask your agent for one:
 
 It needs `ffmpeg`, Chrome, and Playwright in your project.
 
+## improve-architecture
+
+[This skill](skills/improve-architecture/SKILL.md) finds the tangled parts of a codebase and fixes them. It works on its own branch, keeps the behavior the same, and makes one tested commit per refactor. There is no report to read and nothing to approve along the way.
+
+Type it in any project, with an area if you have one in mind:
+
+> /improve-architecture the checkout code
+
+It is based on [improve-codebase-architecture](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture) by Matt Pocock, which shows you a report and lets you choose.
+
 ## kiss
 
 Keep it simple, stupid. [This skill](skills/kiss/SKILL.md) says the agent's last message again, short and in plain words.
