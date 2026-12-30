@@ -35,6 +35,16 @@ Ask your agent for one:
 
 It needs `ffmpeg`, Chrome, and Playwright in your project. Ask it to put the review in the PR description too: that takes the GitHub CLI, 2.99 or newer.
 
+## improve-architecture
+
+[This skill](skills/improve-architecture/SKILL.md) finds the tangled parts of a codebase and fixes them. It works on its own branch, keeps the behavior the same, and makes one tested commit per refactor. There is no report to read and nothing to approve along the way.
+
+Type it in any project, with an area if you have one in mind:
+
+> /improve-architecture the checkout code
+
+It is based on [improve-codebase-architecture](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture) by Matt Pocock, which shows you a report and lets you choose.
+
 ## kiss
 
 Keep it simple, stupid. [This skill](skills/kiss/SKILL.md) says the agent's last message again, short and in plain words.
@@ -42,5 +52,15 @@ Keep it simple, stupid. [This skill](skills/kiss/SKILL.md) says the agent's last
 Type it after an answer that is too long:
 
 > /kiss
+
+## pr
+
+[This skill](skills/pr/SKILL.md) opens a pull request that is quick to review. The description says why the change exists, shows its shape, proves it works and warns what could break.
+
+Ask your agent for one:
+
+> Open a PR for this.
+
+It needs the [GitHub CLI](https://cli.github.com/).
 
 Everything here is under the [MIT License](LICENSE).
