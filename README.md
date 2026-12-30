@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" width="100%" alt="The word SKILLS in rough red ink. The I is a red pocketknife with its tools open: a blade, a pen nib, a mouse pointer, a magnifying glass, a corkscrew, a strip of film and a bottle opener.">
+  <img src="assets/hero-light.svg" width="100%" alt="The word SKILLS in tall, clean letters. The I is a red pocketknife with its tools open: a blade, a pen nib, a mouse pointer, a magnifying glass, a corkscrew, a strip of film and a bottle opener.">
 </picture>
 
 These are my skills for <a href="https://claude.com/product/claude-code"><img src="assets/stamp-claude-code.svg" align="absmiddle" alt="Claude Code"></a>, <a href="https://openai.com/codex/"><img src="assets/stamp-codex.svg" align="absmiddle" alt="Codex"></a>, <a href="https://cursor.com/"><img src="assets/stamp-cursor.svg" align="absmiddle" alt="Cursor"></a> and other coding agents.
