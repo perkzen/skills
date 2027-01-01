@@ -68,10 +68,13 @@ function loadPlaywright() {
 }
 
 async function launch({ chromium }, args = []) {
+  // why: Chrome can crash when a page closes, which ends the run, so it is only the fallback
   try {
-    return await chromium.launch({ channel: "chrome", args });
-  } catch {
     return await chromium.launch({ channel: "chromium", args });
+  } catch (error) {
+    return await chromium.launch({ channel: "chrome", args }).catch(() => {
+      throw error;
+    });
   }
 }
 
