@@ -35,7 +35,7 @@ export default {
   after: { label: "PR head 5d6e7f8", url: "http://localhost:4002" },
   hide: ["nextjs-portal"], // dev badges
   setup: async ({ context, side, url }) => {
-    await context.addCookies([{ name: "session", value: "…", url }]);
+    await context.addCookies([{ name: "session", value: process.env.SESSION_COOKIE, url }]);
   },
   scenes: [
     {
@@ -56,6 +56,8 @@ export default {
   ],
 };
 ```
+
+Logins never go in the plan. Keep them in an env file next to it, and load that file by starting the commands below with `node --env-file=<file>`. If only the user can sign in, ask them to fill in the file, and don't open it.
 
 A **beat** is one action with a fixed length in milliseconds. Both sides get the same length, which keeps them in step. A **clip** is what the viewer sees of a beat: one beat can feed several clips.
 
