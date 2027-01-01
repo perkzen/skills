@@ -43,7 +43,7 @@ export default {
   url: "http://localhost:4001",
   style: "nextjs-portal { display: none }", // dev badges
   setup: async ({ context, url }) => {
-    await context.addCookies([{ name: "session", value: "…", url }]);
+    await context.addCookies([{ name: "session", value: process.env.SESSION_COOKIE, url }]);
   },
   flows: [
     {
@@ -65,6 +65,8 @@ export default {
   ],
 };
 ```
+
+Logins never go in the plan. Keep them in an env file next to it, and load that file by starting the commands below with `node --env-file=<file>`. If only the user can sign in, ask them to fill in the file, and don't open it.
 
 `state` takes the picture half a second after the call. Wait for the content before it, as with "Added" above.
 

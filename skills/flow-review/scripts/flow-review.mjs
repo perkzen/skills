@@ -260,7 +260,6 @@ function pageHtml(takes) {
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escapeHtml(plan.title)} flow review</title>
-<meta name="claude:search" content="Flow review of ${escapeHtml(plan.title)}: a picture of every state and a recording of every flow, on ${sections.map((s) => s.label.toLowerCase()).join(" and ")}. A screenshot review of a UI change.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
   :root { --paper:#eff1ef; --ink:#1a1e1c; --quiet:#5d6661; --line:#cfd5d1; --pen:#c4122f }
