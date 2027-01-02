@@ -1,0 +1,19 @@
+README.md
+  s_157f8bbe97b41e::t_301626a6e8cb01 39-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2c2ad52369803c7d797f674c1d5047f47a299640",
+  "prompts": {},
+  "sessions": {
+    "s_157f8bbe97b41e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e7681205-9ad2-4301-ba5f-18733ec0db7f",
+        "model": "unknown"
+      },
+      "human_author": "perkzen <perko.domen@gmail.com>"
+    }
+  }
+}
