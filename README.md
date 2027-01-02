@@ -36,7 +36,12 @@ Needs `ffmpeg`, Chrome, and Playwright in your project.
 
 Takes a picture of every state of a UI change, on phone and desktop, and draws them as flows. The arrows split for each outcome: green when it works, red when it fails. Press Play to walk through it all.
 
-<img src="assets/flow-review.gif" width="100%" alt="A flow review of a packing list: seven phone screens joined by thin arrows on a light grey canvas. Play is pressed, and the view flies from the list to the empty form, the missing name and saving. There it splits in two: green when the item is added, red when the server refuses it. Then the same flow is shown on the desktop.">
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-review-dark.webp">
+  <img src="assets/flow-review-light.webp" width="100%" alt="A flow review of a packing list. Play is pressed, and the view goes from screen to screen along the arrows: the list, the empty form, saving, and a green arrow to the added item. Then it pulls back to the whole flow, where a red arrow leads from saving to the screen where the server refused.">
+</picture>
+</p>
 
 ```text
 Make a flow review of this PR.
