@@ -25,15 +25,15 @@ It needs `ffmpeg`, Chrome, and Playwright in your project.
 
 ## flow-review
 
-[This skill](skills/flow-review/SKILL.md) takes a picture of every state of a UI change, on phone and desktop. They end up on one page, with a recording of each flow.
+[This skill](skills/flow-review/SKILL.md) takes a picture of every state of a UI change, on phone and desktop, and draws them as flows. Arrows run from the button you press to the screen it opens, and split for each outcome: green when it works, red when it fails. Press Play to walk through it all, zoom in and out, or press the buttons in the pictures yourself.
 
-<img src="assets/flow-review.gif" width="100%" alt="A flow review of a packing list. A note at the top says that an error stays on screen after a name is typed. Below it, adding an item on a phone: a recording, then a picture each of the empty form, the missing name, saving and the added item.">
+<img src="assets/flow-review.gif" width="100%" alt="A flow review of a packing list: seven phone screens joined by thin arrows on a light grey canvas. Play is pressed, and the view flies from the list to the empty form, the missing name and saving. There it splits in two: green when the item is added, red when the server refuses it. Then the same flow is shown on the desktop.">
 
 Ask your agent for one:
 
 > Make a flow review of this PR.
 
-It needs `ffmpeg`, Chrome, and Playwright in your project. Ask it to put the review in the PR description too: that takes the GitHub CLI, 2.99 or newer.
+It needs Chrome, and Playwright in your project. Ask it to put the review in the PR description too: that takes `ffmpeg` and the GitHub CLI, 2.99 or newer.
 
 ## improve-architecture
 

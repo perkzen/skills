@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TITLE</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Color is only for how a state ends and for what needs a look. Everything else stays grey. */
+  :root {
+    color-scheme:light dark; --top:60px; --bottom:92px;
+    --canvas:light-dark(#f5f5f5, #151515); --card:light-dark(#fff, #212121); --hover:light-dark(#f0f0f0, #303030);
+    --ink:light-dark(#171717, #ededed); --quiet:light-dark(#666, #a3a3a3); --edge:light-dark(#e2e2e2, #363636); --line:light-dark(#b0b0b0, #666);
+    --good:light-dark(#15803d, #4ac584); --bad:light-dark(#cf3527, #ff8272); --note:light-dark(#e0a100, #f0bc3c);
+  }
+  :root[data-theme="light"] { color-scheme:light }
+  :root[data-theme="dark"] { color-scheme:dark }
+  * { box-sizing:border-box }
+  html, body { height:100% }
+  body { margin:0; overflow:hidden; background:var(--canvas); color:var(--ink); font:14px/1.45 system-ui, sans-serif }
+  h1, h2, p, ul, figure { margin:0; padding:0 }
+  button { padding:0; border:0; background:none; color:inherit; font:inherit; text-align:inherit; cursor:pointer }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+  [hidden] { display:none !important }
+
+  #stage { position:fixed; inset:0; overflow:clip; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab }
+  #stage.dragging { cursor:grabbing }
+  #board { position:absolute; left:0; top:0; transform-origin:0 0 }
+  /* Only for the overviews: on the page, the bar at the top says which flow this is. */
+  #board > h2 { visibility:hidden; position:absolute; left:0; top:-84px; font-size:44px; font-weight:600; line-height:1; letter-spacing:-.03em; white-space:nowrap }
+  #lines { z-index:1; position:absolute; left:0; top:0; overflow:visible; pointer-events:none }
+  #lines g { --to:var(--line); transition:opacity .4s }
+  #lines path { fill:none; stroke:var(--to); stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
+  #lines .fork { fill:var(--canvas); stroke:var(--line); transition:opacity .4s }
+  .good { --to:var(--good) !important }
+  .bad { --to:var(--bad) !important }
+
+  .state { position:absolute; left:0; top:0; transition:opacity .4s }
+  .screen { position:relative; border-radius:var(--round); background:var(--card); box-shadow:0 0 0 1.5px var(--edge), 0 6px 20px -8px #00000024 }
+  .phone { --round:28px }
+  .desktop { --round:14px }
+  .shot { display:block; width:100%; height:100%; border-radius:inherit; cursor:zoom-in }
+  .shot img { display:block; width:100%; height:100%; object-fit:contain; object-position:top; border-radius:inherit }
+  .good .screen, .bad .screen { box-shadow:0 0 0 3px var(--to) }
+  .ring { position:absolute; border-radius:10px; box-shadow:0 0 0 1px #fff, 0 0 0 3px #171717; transform:translate(-50%, -50%) }
+  .ring:hover { box-shadow:0 0 0 1px #fff, 0 0 0 5px #171717 }
+  figcaption { position:relative; margin-top:20px; font-size:24px; font-weight:550; line-height:1.3; letter-spacing:-.01em; overflow-wrap:anywhere }
+  figcaption b { margin-right:4px; color:var(--quiet); font-weight:400; font-variant-numeric:tabular-nums }
+  .badge { width:26px; height:26px; margin:0 6px 0 0; border-radius:50%; background:var(--to); vertical-align:-5px }
+  .badge path { fill:none; stroke:var(--canvas); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round }
+  .note { display:block; position:relative; margin-top:10px; padding-left:22px; color:var(--quiet); font-size:20px; font-weight:400; line-height:1.4; letter-spacing:0 }
+  .note::before { content:""; position:absolute; left:2px; top:9px; width:11px; height:11px; border-radius:50%; background:var(--note) }
+  .by { --to:var(--quiet); z-index:2; position:absolute; width:max-content; transform:translate(-50%, -50%); padding:4px 10px 5px; border-radius:10px; background:var(--canvas); color:var(--to); font-size:20px; font-weight:500; line-height:1.2; text-align:center; overflow-wrap:anywhere; transition:opacity .4s }
+  .by:hover { background:var(--hover); color:var(--ink) }
+  .playing #board .dark { opacity:.16 }
+
+  #top { position:fixed; inset:0 0 auto; display:flex; align-items:center; gap:20px; height:var(--top); padding-inline:max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); border-bottom:1px solid var(--edge); background:var(--card) }
+  h1 { flex:none; max-width:32vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:600; letter-spacing:-.01em }
+  #flows { display:flex; flex:1; gap:2px; min-width:0; overflow-x:auto; scrollbar-width:none; white-space:nowrap }
+  #flows button, #about summary { flex:none; padding:6px 12px; border-radius:8px; color:var(--quiet) }
+  #flows :focus-visible { outline-offset:-2px }
+  #flows button:hover, #about summary:hover { background:var(--hover) }
+  #flows [aria-current] { background:var(--hover); color:var(--ink); font-weight:550 }
+  #flows .noted::after, #about.noted summary::before { content:""; display:inline-block; width:7px; height:7px; margin:0 0 1px 8px; border-radius:50%; background:var(--note) }
+  #about.noted summary::before { margin:0 8px 1px 0 }
+  #about { position:relative; flex:none }
+  #about summary { color:var(--ink); list-style:none; cursor:pointer }
+  #about summary::-webkit-details-marker { display:none }
+  #about > div { position:absolute; right:0; top:44px; width:min(360px, 100vw - 32px); max-height:65dvh; overflow:auto; padding:8px 18px 16px; border:1px solid var(--edge); border-radius:12px; background:var(--card); box-shadow:0 12px 32px -12px #0003 }
+  #about li { padding:12px 0; border-bottom:1px solid var(--edge); list-style:none }
+  #about li button { font-weight:600; text-decoration:underline; text-underline-offset:3px }
+  #about p { padding-top:12px; color:var(--quiet) }
+
+  #tools { position:fixed; inset:auto 0 max(18px, env(safe-area-inset-bottom, 0px)); display:flex; align-items:center; gap:14px; width:fit-content; max-width:calc(100% - 24px); margin:auto; padding:7px; border:1px solid var(--edge); border-radius:14px; background:var(--card); box-shadow:0 8px 24px -12px #0003 }
+  #tools > div { display:flex; flex:none; align-items:center; gap:2px }
+  #tools button { display:grid; place-items:center; min-width:34px; height:34px; padding:0 8px; border-radius:8px }
+  #tools button:hover { background:var(--hover) }
+  #tools svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+  #tools #play { width:38px; background:var(--ink); color:var(--card) }
+  #tools #play:hover { opacity:.85 }
+  #play svg { fill:currentColor }
+  #play .pause, .playing #play .start { display:none }
+  .playing #play .pause { display:block }
+  #tools #now { display:block; flex:1 1 280px; width:280px; min-width:120px }
+  #now p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px }
+  #track { display:flex; gap:3px }
+  #tools #track button { --to:var(--ink); flex:1; min-width:0; height:14px; padding:0; background:none }
+  #track button::before { content:""; width:100%; height:3px; border-radius:2px; background:var(--edge); transition:background-color .3s }
+  #track button:hover::before { background:var(--line) }
+  #track .past::before, #track [aria-current]::before { background:var(--to) !important }
+  #tools #devices button { color:var(--quiet) }
+  #tools #devices [aria-pressed="true"] { background:var(--hover); color:var(--ink) }
+  #tools output { min-width:42px; text-align:center; color:var(--quiet); font-size:13px; font-variant-numeric:tabular-nums }
+
+  @media (max-width: 900px) {
+    :root { --top:92px; --bottom:124px }
+    #top { flex-wrap:wrap; align-content:center; gap:4px 12px; padding-inline:16px }
+    h1 { flex:1; max-width:none }
+    #flows { order:3; flex:1 0 100%; margin-inline:-12px }
+    #tools { flex-wrap:wrap; justify-content:space-between; gap:6px 4px; width:calc(100% - 24px); max-width:520px }
+    #tools #now { order:-1; flex:1 0 100%; padding:2px 6px 0 }
+    #zoom [data-do="in"], #zoom [data-do="out"], #zoom output { display:none }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important } }
+</style>
+<main id="stage"><div id="board"></div></main>
+<header id="top"><h1></h1><nav id="flows" aria-label="Flows"></nav><details id="about"><summary></summary><div></div></details></header>
+<div id="tools" role="toolbar" aria-label="Player">
+  <div>
+    <button data-do="back" title="Previous state (left arrow)" aria-label="Previous state"><svg viewBox="0 0 20 20"><path d="M12.5 4l-6 6 6 6"/></svg></button>
+    <button id="play" data-do="play" title="Play (space)" aria-label="Play"><svg class="start" viewBox="0 0 20 20"><path d="M6.5 4v12l9.5-6z"/></svg><svg class="pause" viewBox="0 0 20 20"><path d="M7 5v10M13 5v10" stroke-width="3.5"/></svg></button>
+    <button data-do="next" title="Next state (right arrow)" aria-label="Next state"><svg viewBox="0 0 20 20"><path d="M7.5 4l6 6-6 6"/></svg></button>
+  </div>
+  <div id="now"><p aria-live="polite"></p><div id="track"></div></div>
+  <div id="devices" role="group" aria-label="Device"></div>
+  <div id="zoom">
+    <button data-do="out" title="Zoom out (-)" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+    <output></output>
+    <button data-do="in" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+    <button data-do="fit" title="Show the whole flow (0)">Fit</button>
+  </div>
+</div>
+<script>
+const review = DATA;
+// Sizes on the board, in units that are pixels at a zoom of 1.
+const SIZES = { phone: { width: 300, gap: 210 }, desktop: { width: 700, gap: 230 } };
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const esc = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const root = document.documentElement;
+const stage = $("#stage");
+const board = $("#board");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+const byId = new Map();
+for (const flow of review.flows) {
+  flow.states.forEach((state, i) => {
+    const tone = state.ok === true ? "good" : state.ok === false ? "bad" : "";
+    Object.assign(state, { flow, tone, id: `${flow.number}.${i + 1}`, parent: flow.states[state.from ?? i - 1] });
+    byId.set(state.id, state);
+  });
+}
+const numbersIn = (note) => (note.match(/\b\d+\.\d+\b/g) ?? []).filter((id) => byId.has(id));
+const notesOf = (state) => review.notes.filter((note) => numbersIn(note)[0] === state.id);
+
+let device = review.devices[0].name;
+let flow;
+let states = []; // of this flow, on this device
+let on = null; // the state in view
+let goal = "fit"; // what the camera shows: "fit", a state, or null once someone moved it by hand
+let size = { width: 1, height: 1 };
+let camera = { x: 0, y: 0, width: 1 }; // the middle of the view and its width, on the board
+let flight = 0;
+let run = 0; // goes up to stop what is playing
+
+// ---- The board
+
+// Puts every state right of the one it comes from. The first way on stays in the row, the others go below it.
+function arrange(columns) {
+  const { width, gap } = SIZES[device];
+  const rows = [];
+  const folded = [];
+  const isFree = (row, from, to) => !rows[row]?.some((state) => state.column >= from && state.column <= to);
+  const place = (state, column, row) => {
+    Object.assign(state, { column, row });
+    (rows[row] ??= []).push(state);
+    state.next.forEach((next, i) => {
+      if (column + 1 === columns) return folded.push(next);
+      let end = column + 1;
+      for (let n = next; n.next[0] && end < columns - 1; n = n.next[0]) end += 1;
+      let to = row;
+      if (i) do to += 1; while (!isFree(to, column + 1, end));
+      place(next, column + 1, to);
+    });
+  };
+  for (const state of states) {
+    state.folded = false;
+    if (!states.includes(state.parent)) place(state, 0, rows.length);
+  }
+  for (const state of folded) {
+    state.folded = true;
+    place(state, 0, rows.length);
+  }
+  const side = folded.length ? 76 : 0;
+  let y = 0;
+  rows.forEach((row, i) => {
+    if (i && row.some((state) => state.folded)) y += 56;
+    for (const state of row) Object.assign(state, { x: side + state.column * (width + gap), y });
+    y += Math.max(...row.map((state) => state.height)) + 76;
+  });
+  const used = Math.max(...states.map((state) => state.column)) + 1;
+  return { side, width: 2 * side + used * width + (used - 1) * gap, height: y - 76 };
+}
+
+// The number of columns that shows the flow as large as the window allows.
+function layOut() {
+  const depthOf = (state) => 1 + Math.max(0, ...state.next.map(depthOf));
+  const depth = Math.max(...states.filter((s) => !states.includes(s.parent)).map(depthOf));
+  const view = viewport();
+  let best = { scale: 0 };
+  for (let columns = 1; columns <= depth; columns += 1) {
+    const { width, height } = arrange(columns);
+    const scale = Math.min(view.width / width, view.height / height);
+    if (scale > best.scale * 1.02) best = { scale, columns };
+  }
+  size = arrange(best.columns);
+  size.width = Math.max(size.width, $("h2", board).offsetWidth);
+  board.style.width = `${size.width}px`;
+  board.style.height = `${size.height}px`;
+  for (const state of states) state.figure.style.transform = `translate(${state.x}px, ${state.y}px)`;
+  drawLines();
+}
+
+function drawLines() {
+  const { width, gap } = SIZES[device];
+  const height = width * review.devices.find((d) => d.name === device).ratio;
+  const middle = height / 2;
+  let lines = "";
+  $$(".by", board).forEach((label) => label.remove());
+  for (const state of states) {
+    const startX = state.x + width;
+    const heightOf = (next) => state.y + (next.shots[device].spot ? next.shots[device].spot[1] * height : middle);
+    // The main way is drawn last, so that it stays on top where lines share a start.
+    [...state.next].reverse().forEach((next) => {
+      const from = heightOf(next);
+      const to = next.y + middle;
+      const split = state.next.filter((n) => Math.abs(heightOf(n) - from) < 20).length > 1;
+      let path;
+      let at;
+      if (next.folded) {
+        const right = state.x + width + size.side - 20;
+        const above = next.y - 62;
+        const left = 20;
+        const r = 26;
+        path = `M${startX} ${from}H${right - r}q${r} 0 ${r} ${r}V${above - r}q0 ${r} ${-r} ${r}H${left + r}q${-r} 0 ${-r} ${r}V${to - r}q0 ${r} ${r} ${r}H${next.x - 14}`;
+        at = [next.x + width / 2, above, width];
+      } else {
+        const bend = next.x - gap + 62;
+        const begin = startX + (split ? 24 : 0);
+        path = `M${startX} ${from}H${begin}C${bend} ${from} ${begin} ${to} ${bend + 8} ${to}H${next.x - 14}`;
+        at = [next.x - (gap - 62 + 20) / 2, to, gap - 92];
+      }
+      lines += `<g class="${next.tone}" data-to="${next.id}"><path class="line" pathLength="1" d="${path}"/><path class="tip" d="M${next.x - 25} ${to - 10}l11 10l-11 10"/></g>`;
+      if (split) lines += `<path class="fork" data-from="${state.id}" d="M${startX + 10} ${from}a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>`;
+      if (next.by) {
+        board.insertAdjacentHTML("beforeend", `<button class="by ${next.tone}" data-id="${next.id}" style="left:${at[0]}px;top:${at[1]}px;max-width:${at[2]}px">${esc(next.by)}</button>`);
+      }
+    });
+  }
+  $("#lines").innerHTML = lines;
+  light();
+}
+
+const MARKS = { good: "M7 12.5l3.5 3.5L17 9", bad: "M8 8l8 8M16 8l-8 8" };
+function figureOf(state) {
+  const { file } = state.shots[device];
+  const { width } = SIZES[device];
+  const height = width * review.devices.find((d) => d.name === device).ratio;
+  const rings = state.next
+    .filter((next) => next.shots[device].spot)
+    .map((next) => {
+      const [x, y, w, h] = next.shots[device].spot.map((share) => `${share * 100}%`);
+      return `<button class="ring" data-id="${next.id}" aria-label="${esc(next.by || next.caption)}" style="left:${x};top:${y};width:calc(${w} + 4px);height:calc(${h} + 4px)"></button>`;
+    });
+  return `<figure class="state ${device} ${state.tone}" data-state="${state.id}" style="width:${width}px"><div class="screen" style="height:${height}px"><button class="shot" data-id="${state.id}" aria-label="${state.id} ${esc(state.caption)}"><img src="${esc(file)}" alt="${esc(state.caption)}" draggable="false"></button>${rings.join("")}</div><figcaption>${
+    state.tone ? `<svg class="badge" viewBox="0 0 24 24" role="img" aria-label="${state.ok ? "Works" : "Fails"}"><path d="${MARKS[state.tone]}"/></svg>` : ""
+  }<b>${state.id}</b> ${esc(state.caption)}${notesOf(state).map((note) => `<span class="note">${esc(note)}</span>`).join("")}</figcaption></figure>`;
+}
+
+function openFlow(next, unfold = true) {
+  land();
+  flow = next;
+  states = flow.states.filter((state) => state.shots[device]);
+  for (const state of states) state.next = states.filter((other) => other.parent === state);
+  board.innerHTML = `<h2>${flow.number}. ${esc(flow.title)}</h2><svg id="lines" width="1" height="1" aria-hidden="true"></svg>${states.map(figureOf).join("")}`;
+  for (const state of states) {
+    state.figure = $(`[data-state="${state.id}"]`, board);
+    state.height = state.figure.offsetHeight;
+  }
+  layOut();
+  drawTools();
+  if (unfold && !still.matches) {
+    for (const state of states) {
+      const delay = 90 * (state.column + state.row);
+      const end = state.figure.style.transform;
+      state.figure.animate([{ opacity: 0, transform: `${end} translateY(40px) scale(.94)` }, { opacity: 1, transform: end }], { duration: 520, delay, easing: "cubic-bezier(.2, .9, .25, 1)", fill: "backwards" });
+      drawIn(state, 420, delay);
+    }
+  }
+}
+
+function drawIn(state, duration, delay = 0) {
+  const line = $(`[data-to="${state.id}"] .line`, board);
+  if (!line || still.matches) return;
+  line.animate([{ strokeDasharray: "0 1" }, { strokeDasharray: "1 1" }], { duration, delay, easing: "ease-in-out", fill: "backwards" });
+  const tip = $(`[data-to="${state.id}"] .tip`, board);
+  tip.animate([{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 1 }], { duration, delay, fill: "backwards" });
+}
+
+// While it plays, only the states up to this one are lit.
+function light() {
+  const reached = on ? states.indexOf(on) : states.length;
+  const isDark = (id) => states.indexOf(byId.get(id)) > reached;
+  for (const figure of $$(".state", board)) figure.classList.toggle("dark", isDark(figure.dataset.state));
+  for (const line of $$("[data-to]", board)) line.classList.toggle("dark", isDark(line.dataset.to));
+  for (const label of $$(".by", board)) label.classList.toggle("dark", isDark(label.dataset.id));
+  for (const fork of $$(".fork", board)) fork.classList.toggle("dark", isDark(fork.dataset.from));
+}
+
+// ---- The camera
+
+// The part of the window that the bars leave free.
+function viewport() {
+  const style = getComputedStyle(root);
+  const top = parseFloat(style.getPropertyValue("--top")) + 24;
+  const bottom = parseFloat(style.getPropertyValue("--bottom"));
+  const side = innerWidth < 900 ? 18 : 56;
+  return { top, width: innerWidth - 2 * side, height: innerHeight - top - bottom, middle: top + (innerHeight - top - bottom) / 2 };
+}
+const scale = () => innerWidth / camera.width;
+
+function draw() {
+  const k = scale();
+  board.style.transform = `translate(${innerWidth / 2 - camera.x * k}px, ${viewport().middle - camera.y * k}px) scale(${k})`;
+  const real = review.devices.find((d) => d.name === device).width;
+  $("#zoom output").textContent = `${Math.round((k * SIZES[device].width * 100) / real)}%`;
+}
+
+function viewOf(target) {
+  const view = viewport();
+  const box = target === "fit" ? { x: 0, y: 0, width: size.width, height: size.height } : { x: target.x, y: target.y, width: SIZES[device].width, height: target.height };
+  const k = Math.min(view.width / box.width, view.height / box.height, target === "fit" ? 1.1 : 1.8);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2, width: innerWidth / k };
+}
+
+// Zooms out, across and in again along the smoothest path (van Wijk and Nuij, 2003).
+function pathBetween(a, b) {
+  const rho = 1.25;
+  const distance = Math.hypot(b.x - a.x, b.y - a.y);
+  if (distance < 1) {
+    const length = Math.log(b.width / a.width) / rho;
+    return { length: Math.abs(length), at: (t) => ({ x: b.x, y: b.y, width: a.width * Math.exp(rho * t * length) }) };
+  }
+  const r = (from, sign) => Math.asinh(-(b.width ** 2 - a.width ** 2 + sign * rho ** 4 * distance ** 2) / (2 * from * rho ** 2 * distance));
+  const r0 = r(a.width, 1);
+  const length = (r(b.width, -1) - r0) / rho;
+  return {
+    length,
+    at: (t) => {
+      const s = rho * t * length + r0;
+      const u = (a.width / (rho ** 2 * distance)) * (Math.cosh(r0) * Math.tanh(s) - Math.sinh(r0));
+      return { x: a.x + u * (b.x - a.x), y: a.y + u * (b.y - a.y), width: (a.width * Math.cosh(r0)) / Math.cosh(s) };
+    },
+  };
+}
+
+function land() {
+  cancelAnimationFrame(flight);
+  board.style.willChange = "";
+}
+
+// Returns how long the flight takes.
+function fly(target) {
+  land();
+  goal = target;
+  const end = viewOf(target);
+  if (still.matches) {
+    camera = end;
+    draw();
+    return 0;
+  }
+  const path = pathBetween(camera, end);
+  const time = clamp(path.length * 700, 300, 1400);
+  const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+  board.style.willChange = "transform";
+  let start;
+  const step = (now) => {
+    start ??= now;
+    const t = Math.min(1, (now - start) / time);
+    camera = t === 1 ? end : path.at(ease(t));
+    draw();
+    if (t < 1) flight = requestAnimationFrame(step);
+    else land();
+  };
+  flight = requestAnimationFrame(step);
+  return time;
+}
+
+function zoom(by, x = innerWidth / 2, y = viewport().middle) {
+  const k = scale();
+  const next = clamp(k * by, Math.min(0.05, k), 5);
+  const shift = 1 / k - 1 / next;
+  camera = { x: camera.x + (x - innerWidth / 2) * shift, y: camera.y + (y - viewport().middle) * shift, width: innerWidth / next };
+}
+function byHand(move) {
+  stop();
+  land();
+  goal = null;
+  move();
+  draw();
+}
+function pan(dx, dy) {
+  const k = scale();
+  camera = { ...camera, x: camera.x - dx / k, y: camera.y - dy / k };
+}
+
+// ---- Going from state to state
+
+function select(state) {
+  on = state;
+  light();
+  drawNow();
+}
+function goTo(state) {
+  if (state.flow !== flow) {
+    openFlow(state.flow, false);
+    camera = viewOf("fit");
+  }
+  const time = fly(state);
+  if (state.parent && state.parent === on) drawIn(state, Math.max(time, 300));
+  select(state);
+  return time;
+}
+function fit() {
+  select(null);
+  return fly("fit");
+}
+const flowsHere = () => review.flows.filter((f) => f.states.some((state) => state.shots[device]));
+function neighbour(step) {
+  const all = flowsHere().flatMap((f) => f.states.filter((state) => state.shots[device]));
+  if (on) return all[all.indexOf(on) + step];
+  return step > 0 ? states[0] : all[all.indexOf(states[0]) - 1];
+}
+function switchDevice(name) {
+  const keep = on;
+  device = name;
+  if (!flowsHere().includes(flow)) flow = flowsHere()[0];
+  openFlow(flow, false);
+  select(keep?.shots[device] && keep.flow === flow ? keep : null);
+  goal = on ?? "fit";
+  camera = viewOf(goal);
+  draw();
+}
+
+function stop() {
+  run += 1;
+  root.classList.remove("playing");
+  $("#play").setAttribute("aria-label", "Play");
+}
+async function play() {
+  const me = ++run;
+  const isOver = () => me !== run;
+  root.classList.add("playing");
+  $("#play").setAttribute("aria-label", "Pause");
+  let next = on && neighbour(1) ? on : flowsHere().includes(flow) && !on ? states[0] : flowsHere()[0].states[0];
+  while (next) {
+    const fork = next.parent;
+    if (next.flow === flow && fork && fork !== on && next !== on) {
+      // The other way on: back to where the ways part, with everything seen so far still lit.
+      await wait(fly(fork) + 500);
+      if (isOver()) return;
+    }
+    const button = fork && $(`.ring[data-id="${next.id}"]`, board);
+    if (button && next !== on && next.flow === flow) {
+      button.animate([{ transform: "translate(-50%, -50%) scale(1)" }, { transform: "translate(-50%, -50%) scale(1.28)" }, { transform: "translate(-50%, -50%) scale(.9)" }, { transform: "translate(-50%, -50%) scale(1)" }], { duration: still.matches ? 0 : 480 });
+      await wait(480);
+      if (isOver()) return;
+    }
+    if (next.flow === flow && fork !== on) drawIn(next, 700);
+    await wait(goTo(next) + 1300 + 900 * notesOf(next).length);
+    if (isOver()) return;
+    next = neighbour(1);
+    if (next?.flow !== flow) {
+      await wait(fit() + 1700);
+      if (isOver()) return;
+      if (next) {
+        openFlow(next.flow);
+        goal = "fit";
+        camera = viewOf("fit");
+        draw();
+        await wait(1300);
+        if (isOver()) return;
+      }
+    }
+  }
+  stop();
+}
+
+// ---- The bars
+
+$("h1").textContent = review.title;
+$("#about").classList.toggle("noted", review.notes.length > 0);
+$("#about summary").textContent = review.notes.length ? `${review.notes.length} to look at` : "About";
+$("#about div").innerHTML = `${
+  review.notes.length
+    ? `<ul>${review.notes.map((note) => `<li>${esc(note).replace(/\b\d+\.\d+\b/g, (id) => (byId.has(id) ? `<button data-id="${id}">${id}</button>` : id))}</li>`).join("")}</ul>`
+    : ""
+}<p>${esc(review.about)}</p>`;
+
+function drawTools() {
+  const noted = (f) => f.states.some((state) => notesOf(state).length);
+  $("#flows").innerHTML = flowsHere()
+    .map((f) => `<button data-flow="${f.name}"${noted(f) ? ' class="noted"' : ""}${f === flow ? ' aria-current="true"' : ""}>${f.number}. ${esc(f.title)}</button>`)
+    .join("");
+  $("#flows [aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("#devices").hidden = review.devices.length < 2;
+  $("#devices").innerHTML = review.devices.map((d) => `<button data-device="${d.name}" aria-pressed="${d.name === device}">${d.label}</button>`).join("");
+  $("#track").innerHTML = states.map((state) => `<button class="${state.tone}" data-id="${state.id}" title="${state.id} ${esc(state.caption)}" aria-label="${state.id} ${esc(state.caption)}"></button>`).join("");
+  drawNow();
+}
+function drawNow() {
+  $("#now p").textContent = on ? `${on.id} ${on.caption}` : `${flow.title}, ${states.length} state${states.length === 1 ? "" : "s"}`;
+  $$("#track button").forEach((part, i) => {
+    part.classList.toggle("past", on !== null && i < states.indexOf(on));
+    if (states[i] === on) part.setAttribute("aria-current", "true");
+    else part.removeAttribute("aria-current");
+  });
+}
+
+const actions = {
+  back: () => neighbour(-1) && goTo(neighbour(-1)),
+  next: () => neighbour(1) && goTo(neighbour(1)),
+  in: () => byHand(() => zoom(1.35)),
+  out: () => byHand(() => zoom(1 / 1.35)),
+  fit,
+};
+function act(name) {
+  const playing = root.classList.contains("playing");
+  stop();
+  if (name !== "play") actions[name]();
+  else if (!playing) play();
+}
+
+let dragged = false;
+document.addEventListener("click", (event) => {
+  const about = $("#about");
+  if (!about.contains(event.target)) about.open = false;
+  const target = event.target.closest("[data-id], [data-flow], [data-device], [data-do]");
+  // why: detail is 0 for a click from the keyboard, which can't be the end of a drag
+  if (!target || (dragged && event.detail && stage.contains(target))) return;
+  const { id, flow: name, device: to, do: action } = target.dataset;
+  if (action) return act(action);
+  stop();
+  if (to) return switchDevice(to);
+  if (name) {
+    on = null;
+    openFlow(review.flows.find((f) => f.name === name));
+    goal = "fit";
+    camera = viewOf("fit");
+    return draw();
+  }
+  about.open = false;
+  const state = byId.get(id);
+  if (!state.shots[device]) switchDevice(Object.keys(state.shots)[0]);
+  // A second click on a state goes back to the whole flow.
+  if (state === on && goal === state && target.matches(".shot")) fit();
+  else goTo(state);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const name = { ArrowLeft: "back", ArrowRight: "next", Escape: "fit", 0: "fit", "+": "in", "=": "in", "-": "out" }[event.key];
+  if (name) act(name);
+  else if (event.key === " " && !(event.target.closest?.("button, summary") && event.target.matches(":focus-visible"))) act("play");
+  else return;
+  event.preventDefault();
+});
+
+stage.addEventListener("focusin", (event) => {
+  const state = byId.get(event.target.dataset.id);
+  if (event.target.matches(".shot:focus-visible") && state !== on) {
+    stop();
+    goTo(state);
+  }
+});
+
+document.addEventListener(
+  "wheel",
+  (event) => {
+    if (!event.ctrlKey && !event.metaKey && !stage.contains(event.target)) return;
+    event.preventDefault();
+    const unit = event.deltaMode ? 16 : 1;
+    byHand(() => {
+      if (event.ctrlKey || event.metaKey) zoom(Math.exp(-clamp(event.deltaY * unit, -60, 60) * 0.01), event.clientX, event.clientY);
+      else pan(-event.deltaX * unit, -event.deltaY * unit);
+    });
+  },
+  { passive: false },
+);
+
+const pointers = new Map();
+stage.addEventListener("pointerdown", (event) => {
+  if (event.button) return;
+  if (!pointers.size) dragged = false;
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+});
+stage.addEventListener("pointermove", (event) => {
+  const old = pointers.get(event.pointerId);
+  if (!old) return;
+  const now = { x: event.clientX, y: event.clientY };
+  if (!dragged && pointers.size === 1 && Math.hypot(now.x - old.x, now.y - old.y) < 5) return;
+  if (!dragged) {
+    dragged = true;
+    stage.classList.add("dragging");
+    // why: capturing any earlier would take the click away from the picture
+    for (const id of pointers.keys()) stage.setPointerCapture(id);
+  }
+  const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1];
+  pointers.set(event.pointerId, now);
+  byHand(() => {
+    if (!other) return pan(now.x - old.x, now.y - old.y);
+    pan((now.x - old.x) / 2, (now.y - old.y) / 2);
+    const apart = (point) => Math.hypot(point.x - other.x, point.y - other.y) || 1;
+    zoom(apart(now) / apart(old), (now.x + other.x) / 2, (now.y + other.y) / 2);
+  });
+});
+function release(event) {
+  pointers.delete(event.pointerId);
+  if (!pointers.size) stage.classList.remove("dragging");
+}
+addEventListener("pointerup", release);
+addEventListener("pointercancel", release);
+
+addEventListener("resize", () => {
+  land();
+  layOut();
+  if (goal) camera = viewOf(goal);
+  draw();
+});
+
+openFlow(flowsHere()[0]);
+camera = viewOf("fit");
+draw();
+</script>
+</html>

@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 const USAGE = `flow-review.mjs <command> <plan.mjs>
 
   capture <plan> [phone|desktop] [flow,...]   play the flows and take a picture of every state
-  page    <plan>                              build review.html, the recordings and the overviews
+  page    <plan>                              build review.html and a picture of each flow
   pr      <plan> [number|url]                 put the review in the PR description
 
 Everything is written to out/ next to the plan.`;
@@ -91,6 +91,20 @@ async function readCommit() {
   }
 }
 
+// Runs in the page: what a person would call this control.
+function nameOf(element) {
+  const text = [
+    element.getAttribute("aria-label"),
+    element.labels?.[0]?.innerText,
+    element.innerText,
+    element.title,
+    element.querySelector("img, svg")?.getAttribute("aria-label"),
+    element.placeholder,
+  ].find((name) => name?.trim());
+  const name = (text ?? "").trim().split("\n")[0];
+  return name.length > 32 ? `${name.slice(0, 31).trimEnd()}…` : name;
+}
+
 async function play(browser, userAgent, { device, flow, dir }) {
   const { width, height, scale } = DEVICES[device];
   const folder = path.join(OUT, dir);
@@ -100,16 +114,22 @@ async function play(browser, userAgent, { device, flow, dir }) {
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
 
-  const nextFile = (caption, type = ".png") => {
+  const nextFile = (caption, type = ".png", link = {}) => {
     const slug = caption.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
     const file = `${[String(states.length + 1).padStart(2, "0"), slug].filter(Boolean).join("-")}${type}`;
-    states.push({ caption, file });
+    states.push({ caption, file, ...link });
     return path.join(folder, file);
+  };
+  const indexOf = (caption) => {
+    const from = states.findLastIndex((state) => state.caption === caption);
+    if (from < 0) throw new Error(`"${flow.name}" has no state "${caption}" to go on from`);
+    return from;
   };
 
   if (flow.images) {
-    for (const [caption, file] of flow.images) {
-      await copyFile(path.resolve(path.dirname(planPath), file), nextFile(caption, path.extname(file)));
+    for (const [caption, file, { at, by, ok } = {}] of flow.images) {
+      const link = { by, ok, ...(at && { from: indexOf(at) }) };
+      await copyFile(path.resolve(path.dirname(planPath), file), nextFile(caption, path.extname(file), link));
     }
   } else {
     const phone = device === "phone";
@@ -126,6 +146,19 @@ async function play(browser, userAgent, { device, flow, dir }) {
     context.setDefaultNavigationTimeout(90_000);
     let page;
     let last;
+    let from; // the state that at() went back to
+    let scene; // what the last picture shows
+    let presses = [];
+    const readScene = () => page.evaluate(() => `${location.href} ${scrollX} ${scrollY}`).catch(() => {});
+    // The middle and the size of the button on the last picture, as shares of its width and height.
+    const findSpot = async (target) => {
+      if (presses.length || !states.length || scene !== (await readScene())) return;
+      const box = await target.boundingBox();
+      const view = page.viewportSize();
+      if (!box || view.width !== width || view.height !== height) return;
+      const spot = [(box.x + box.width / 2) / width, (box.y + box.height / 2) / height, box.width / width, box.height / height];
+      return spot.every((share) => share > 0 && share <= 1) ? spot : undefined;
+    };
     try {
       await plan.setup?.({ context, device, flow, url: plan.url });
       page = await context.newPage();
@@ -139,7 +172,15 @@ async function play(browser, userAgent, { device, flow, dir }) {
       await flow.run({
         page,
         device,
-        press: (target) => (phone ? target.tap() : target.click()),
+        press: async (target) => {
+          presses.push({ name: await target.evaluate(nameOf), spot: await findSpot(target) });
+          await (phone ? target.tap() : target.click());
+        },
+        at: async (caption) => {
+          from = indexOf(caption);
+          presses = [];
+          scene = await readScene();
+        },
         hold: async (match) => {
           let release;
           const released = new Promise((resolve) => (release = resolve));
@@ -147,9 +188,14 @@ async function play(browser, userAgent, { device, flow, dir }) {
           await page.route(match, (route) => released.then(() => route.fallback()).catch(() => {}));
           return release;
         },
-        state: async (caption, { settle = 500 } = {}) => {
+        state: async (caption, { settle = 500, by, ok } = {}) => {
           await sleep(settle);
-          const picture = await page.screenshot({ path: nextFile(caption), style: plan.style });
+          const names = presses.map((press) => press.name).filter(Boolean);
+          const link = { from, by: by ?? names.join(", "), ok, spot: presses[0]?.spot };
+          const picture = await page.screenshot({ path: nextFile(caption, ".png", link), style: plan.style });
+          from = undefined;
+          presses = [];
+          scene = await readScene();
           if (last?.equals(picture)) warnings.add(`"${caption}" looks exactly like "${states.at(-2).caption}"`);
           last = picture;
         },
@@ -225,7 +271,6 @@ async function record({ dir, device, states }) {
   });
 }
 
-const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const sectionsOf = (takes) =>
   Object.keys(DEVICES)
     .map((device) => ({ device, ...DEVICES[device], takes: takes.filter((t) => t.device === device) }))
@@ -240,107 +285,55 @@ function describeTakes(takes) {
   return `Captured on ${date}${at}${extra}.`;
 }
 
-function pageHtml(takes) {
-  const dark = "--paper:#151817;--ink:#e9ecea;--quiet:#9aa39e;--line:#343a37;--pen:#ff7485;color-scheme:dark";
-  const sections = sectionsOf(takes);
-  const figure = (src, caption, number) =>
-    `<figure><a href="${src}" target="_blank"><img src="${src}" alt="${escapeHtml(caption)}" loading="lazy"></a><figcaption><b>${number}</b> ${escapeHtml(caption)}</figcaption></figure>`;
-  const recording = (dir, still) =>
-    `<figure class="recording"><a href="${dir}/recording.gif" target="_blank"><picture><source media="(prefers-reduced-motion: reduce)" srcset="${dir}/${still}"><img src="${dir}/recording.gif" alt="Recording" loading="lazy"></picture></a><figcaption>Recording</figcaption></figure>`;
-  const article = ({ dir, device, flow, number, states }) => `
-    <article id="${device}-${flow.name}">
-      <h3>${number}. ${escapeHtml(flow.title)}</h3>
-      <div class="frames">
-        ${[
-          ...(states.length > 1 ? [recording(dir, states[0].file)] : []),
-          ...states.map(({ caption, file }, i) => figure(`${dir}/${file}`, caption, `${number}.${i + 1}`)),
-        ].join("\n        ")}
-      </div>
-    </article>`;
-  return `<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${escapeHtml(plan.title)} flow review</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<style>
-  :root { --paper:#eff1ef; --ink:#1a1e1c; --quiet:#5d6661; --line:#cfd5d1; --pen:#c4122f }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${dark} } }
-  :root[data-theme="dark"] { ${dark} }
-  * { box-sizing: border-box }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif }
-  main { max-width: 1240px; margin: auto; padding-block: 48px 80px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)) }
-  h1, h2, h3, p, ul, figure { margin: 0 }
-  h1 { font-size: 32px; line-height: 1.2; text-wrap: balance }
-  h2 { font-size: 24px; line-height: 1.3 }
-  h2 small { font-size: 15px; font-weight: 400; color: var(--quiet) }
-  h3 { font-size: 17px }
-  a { color: inherit }
-  a:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px }
-  header { display: grid; gap: 8px; max-width: 68ch }
-  header p, nav { color: var(--quiet) }
-  nav { display: flex; gap: 16px }
-  .notes { margin-top: 32px; max-width: 68ch }
-  .notes h2 { font-size: 17px; color: var(--pen) }
-  .notes ul { padding-left: 20px }
-  .notes li { margin-top: 6px }
-  .notes li::marker { color: var(--pen) }
-  section { margin-top: 56px; scroll-margin-top: 16px }
-  article { display: grid; gap: 14px; margin-top: 28px }
-  .frames { display: grid; gap: 28px 20px }
-  .phone .frames { grid-template-columns: repeat(auto-fill, minmax(min(40%, 220px), 1fr)) }
-  .desktop .frames { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)) }
-  figure { min-width: 0 }
-  figure a { display: block }
-  img { display: block; width: 100%; height: auto; object-fit: contain; object-position: top; box-shadow: 0 0 0 1px var(--line); border-radius: 6px }
-  .phone img { aspect-ratio: 402 / 874; border-radius: 20px }
-  .desktop img { aspect-ratio: 1280 / 800 }
-  figcaption { margin-top: 8px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere }
-  figcaption b { font-variant-numeric: tabular-nums }
-  .recording figcaption { color: var(--quiet) }
-  .recording figcaption::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--pen) }
-</style>
-<main>
-  <header>
-    <h1>${escapeHtml(plan.title)}</h1>
-    <p>${plan.about ? `${escapeHtml(plan.about)} ` : ""}${describeTakes(takes)}</p>
-    ${sections.length > 1 ? `<nav aria-label="Devices">${sections.map((s) => `<a href="#${s.device}">${s.label}</a>`).join("")}</nav>` : ""}
-  </header>
-  ${plan.notes?.length ? `<div class="notes"><h2>What to look at</h2><ul>${plan.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul></div>` : ""}
-  ${sections
-    .map(
-      (s) => `<section class="${s.device}" id="${s.device}">
-    <h2>${s.label} <small>${s.width} × ${s.height}</small></h2>${s.takes.map(article).join("")}
-  </section>`,
-    )
-    .join("\n  ")}
-</main>
-`;
+const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const aboutOf = (takes) => [plan.about, describeTakes(takes)].filter(Boolean).join(" ");
+
+// One state per number, with its picture on each device. page.html draws them.
+function reviewOf(takes) {
+  const flows = plan.flows.map((flow, i) => {
+    const played = takes.filter((take) => take.flow === flow);
+    const longest = played.reduce((a, b) => (b.states.length > a.states.length ? b : a));
+    const states = longest.states.map(({ caption, by, from, ok }, j) => {
+      const shots = played.flatMap(({ device, dir, states }) =>
+        states[j] ? [[device, { file: `${dir}/${states[j].file}`, spot: states[j].spot }]] : [],
+      );
+      return { caption, by, from, ok, shots: Object.fromEntries(shots) };
+    });
+    return { name: flow.name, number: i + 1, title: flow.title, states };
+  });
+  const devices = sectionsOf(takes).map(({ device, label, width, height }) => ({ name: device, label, width, ratio: height / width }));
+  return { title: plan.title, about: aboutOf(takes), notes: plan.notes ?? [], devices, flows };
 }
 
 async function build() {
   const takes = await readTakes();
-  for (const take of takes) if (take.states.length > 1) await record(take);
-  await writeFile(PAGE, pageHtml(takes));
+  const template = await readFile(new URL("page.html", import.meta.url), "utf8");
+  const data = JSON.stringify(reviewOf(takes)).replaceAll("<", "\\u003c");
+  const title = `${escapeHtml(plan.title)} flow review`;
+  await writeFile(PAGE, template.replace("TITLE", () => title).replace("DATA", () => data));
 
   const browser = await launch(loadPlaywright());
   try {
     const page = await browser.newPage({
-      viewport: { width: 1080, height: 800 },
-      deviceScaleFactor: 2,
-      colorScheme: "light",
+      viewport: { width: 1600, height: 1100 },
+      deviceScaleFactor: 1.5,
+      reducedMotion: "reduce",
     });
     await page.goto(pathToFileURL(PAGE).href);
-    await page.addStyleTag({ content: ".recording{display:none}.frames{padding:20px;background:var(--paper)}" });
-    await page.evaluate(() =>
-      Promise.all(
-        [...document.images].map((image) => {
-          image.loading = "eager";
-          return image.decode();
-        }),
-      ),
-    );
+    await page.addStyleTag({ content: ":root { --top: 150px }" }); // room for the title
     for (const { dir, device, flow } of takes) {
+      const button = page.locator(`[data-device="${device}"]`);
+      if (await button.isVisible()) await button.click();
+      await page.locator(`[data-flow="${flow.name}"]`).click();
+      await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())));
+      const box = await page.locator("#board").boundingBox();
+      const title = await page.locator("#board > h2").boundingBox();
       const file = path.join(OUT, dir, "overview.png");
-      await page.locator(`#${device}-${flow.name} .frames`).screenshot({ path: file });
+      await page.screenshot({
+        path: file,
+        clip: { x: box.x - 40, y: title.y - 30, width: box.width + 80, height: box.y + box.height - title.y + 60 },
+        style: "#top, #tools { display: none } #board > h2 { visibility: visible }",
+      });
       console.log(file);
     }
   } finally {
@@ -366,7 +359,7 @@ function prBlock(takes) {
     START,
     "## Flow review",
     "",
-    `${plan.about ? `${escapeHtml(plan.about)} ` : ""}${describeTakes(takes)}`,
+    escapeHtml(aboutOf(takes)),
     ...(plan.notes?.length ? ["", "**What to look at**", "", ...plan.notes.map((note) => `- ${escapeHtml(note)}`)] : []),
     ...sectionsOf(takes).flatMap((s) => ["", `### ${s.label}`, "", ...s.takes.flatMap((take, i) => flow(take, i === 0))]),
     END,
@@ -387,6 +380,7 @@ async function publish() {
     : `${body.trimEnd()}\n\n${block}\n`.trimStart();
   await writeFile(path.join(OUT, "pr.md"), next);
 
+  for (const take of takes) if (take.states.length > 1) await record(take);
   const files = takes.flatMap(({ dir, states }) => [
     `${dir}/overview.png`,
     ...(states.length > 1 ? [`${dir}/recording.gif`] : []),
