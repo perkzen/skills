@@ -63,4 +63,14 @@ Ask your agent for one:
 
 It needs the [GitHub CLI](https://cli.github.com/).
 
+## release-watch
+
+[This skill](skills/release-watch/SKILL.md) watches a release for an hour and tells you if it broke something. It notes how production looked before, then compares requests, logs, errors, speed and product events with that. It never rolls back on its own.
+
+Ask your agent for one:
+
+> I just released. Watch it for an hour.
+
+It needs access to your hosting logs and error tracker, through an MCP server or a command line tool.
+
 Everything here is under the [MIT License](LICENSE).
