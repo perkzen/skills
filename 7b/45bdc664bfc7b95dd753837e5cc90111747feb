@@ -1,0 +1,31 @@
+assets/cards/before-after-video.svg
+  s_157f8bbe97b41e::t_a8bbb440ac635e 1
+assets/cards/pr.svg
+  s_157f8bbe97b41e::t_a8bbb440ac635e 1
+assets/cards/improve-architecture.svg
+  s_157f8bbe97b41e::t_a8bbb440ac635e 1
+assets/cards/release-watch.svg
+  s_157f8bbe97b41e::t_a8bbb440ac635e 1
+assets/cards/flow-review.svg
+  s_157f8bbe97b41e::t_a8bbb440ac635e 1
+assets/cards/kiss.svg
+  s_157f8bbe97b41e::t_a8bbb440ac635e 1
+README.md
+  s_157f8bbe97b41e::t_a8bbb440ac635e 14-21,23,25,27,29-31,33,35,37,41-43,45,47,49,51-53,55,57,59,61-63,65,67,69-71,73,75,77,79-81,83,85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7b45bdc664bfc7b95dd753837e5cc90111747feb",
+  "prompts": {},
+  "sessions": {
+    "s_157f8bbe97b41e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e7681205-9ad2-4301-ba5f-18733ec0db7f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "perkzen <perko.domen@gmail.com>"
+    }
+  }
+}
