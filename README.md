@@ -11,66 +11,77 @@ npx skills@latest add perkzen/skills
 
 To get newer versions later, run `npx skills@latest update`.
 
-## before-after-video
+<p align="center">
+  <a href="#before-after-video"><img src="assets/cards/before-after-video.svg" width="32%" alt="before-after-video: a strip of film with the old and the new version of a list"></a>
+  <a href="#flow-review"><img src="assets/cards/flow-review.svg" width="32%" alt="flow-review: one screen leads to two others, one with a tick and one with a cross"></a>
+  <a href="#improve-architecture"><img src="assets/cards/improve-architecture.svg" width="32%" alt="improve-architecture: a tangled rope runs into a neat stack of blocks"></a>
+  <a href="#kiss"><img src="assets/cards/kiss.svg" width="32%" alt="kiss: red lips"></a>
+  <a href="#pr"><img src="assets/cards/pr.svg" width="32%" alt="pr: a page with a before and an after picture, stamped with a tick"></a>
+  <a href="#release-watch"><img src="assets/cards/release-watch.svg" width="32%" alt="release-watch: a stopwatch"></a>
+</p>
 
-[This skill](skills/before-after-video/SKILL.md) records a side-by-side video of a UI change. Both versions play the same steps at the same moment.
+## [before-after-video](skills/before-after-video/SKILL.md)
+
+Records a side-by-side video of a UI change. Both versions play the same steps at the same moment.
 
 <img src="assets/before-after-video.gif" width="100%" alt="A packing list before and after a redesign, side by side. The same items are ticked off on both at the same moment.">
 
-Ask your agent for one:
+```text
+Make a before/after video of this PR.
+```
 
-> Make a before/after video of this PR.
+Needs `ffmpeg`, Chrome, and Playwright in your project.
 
-It needs `ffmpeg`, Chrome, and Playwright in your project.
+## [flow-review](skills/flow-review/SKILL.md)
 
-## flow-review
-
-[This skill](skills/flow-review/SKILL.md) takes a picture of every state of a UI change, on phone and desktop, and draws them as flows. Arrows run from the button you press to the screen it opens, and split for each outcome: green when it works, red when it fails. Press Play to walk through it all, zoom in and out, or press the buttons in the pictures yourself.
+Takes a picture of every state of a UI change, on phone and desktop, and draws them as flows. The arrows split for each outcome: green when it works, red when it fails. Press Play to walk through it all.
 
 <img src="assets/flow-review.gif" width="100%" alt="A flow review of a packing list: seven phone screens joined by thin arrows on a light grey canvas. Play is pressed, and the view flies from the list to the empty form, the missing name and saving. There it splits in two: green when the item is added, red when the server refuses it. Then the same flow is shown on the desktop.">
 
-Ask your agent for one:
+```text
+Make a flow review of this PR.
+```
 
-> Make a flow review of this PR.
+Needs Chrome, and Playwright in your project. To put the review in the PR description too, it also needs `ffmpeg` and the GitHub CLI, 2.99 or newer.
 
-It needs Chrome, and Playwright in your project. Ask it to put the review in the PR description too: that takes `ffmpeg` and the GitHub CLI, 2.99 or newer.
+## [improve-architecture](skills/improve-architecture/SKILL.md)
 
-## improve-architecture
+Finds the tangled parts of a codebase and fixes them. It works on its own branch, keeps the behavior the same, and makes one tested commit per refactor. There is no report to read and nothing to approve along the way.
 
-[This skill](skills/improve-architecture/SKILL.md) finds the tangled parts of a codebase and fixes them. It works on its own branch, keeps the behavior the same, and makes one tested commit per refactor. There is no report to read and nothing to approve along the way.
+```text
+/improve-architecture the checkout code
+```
 
-Type it in any project, with an area if you have one in mind:
+Based on [improve-codebase-architecture](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture) by Matt Pocock, which shows you a report and lets you choose.
 
-> /improve-architecture the checkout code
+## [kiss](skills/kiss/SKILL.md)
 
-It is based on [improve-codebase-architecture](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture) by Matt Pocock, which shows you a report and lets you choose.
+Keep it simple, stupid. Says the agent's last message again, short and in plain words.
 
-## kiss
+```text
+/kiss
+```
 
-Keep it simple, stupid. [This skill](skills/kiss/SKILL.md) says the agent's last message again, short and in plain words.
+## [pr](skills/pr/SKILL.md)
 
-Type it after an answer that is too long:
+Opens a pull request that is quick to review. The description says why the change exists, shows its shape, proves it works and warns what could break.
 
-> /kiss
+```text
+Open a PR for this.
+```
 
-## pr
+Needs the [GitHub CLI](https://cli.github.com/).
 
-[This skill](skills/pr/SKILL.md) opens a pull request that is quick to review. The description says why the change exists, shows its shape, proves it works and warns what could break.
+## [release-watch](skills/release-watch/SKILL.md)
 
-Ask your agent for one:
+Watches a release for an hour and tells you if it broke something. It notes how production looked before, then compares requests, logs, errors, speed and product events with that. It never rolls back on its own.
 
-> Open a PR for this.
+```text
+I just released. Watch it for an hour.
+```
 
-It needs the [GitHub CLI](https://cli.github.com/).
+Needs access to your hosting logs and error tracker, through an MCP server or a command line tool.
 
-## release-watch
-
-[This skill](skills/release-watch/SKILL.md) watches a release for an hour and tells you if it broke something. It notes how production looked before, then compares requests, logs, errors, speed and product events with that. It never rolls back on its own.
-
-Ask your agent for one:
-
-> I just released. Watch it for an hour.
-
-It needs access to your hosting logs and error tracker, through an MCP server or a command line tool.
+---
 
 Everything here is under the [MIT License](LICENSE).
